@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smeyshop - Sell Motorcycles Online</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">🏍️ smeyshop</div>
+        <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button>
+    </header>
+
+    <div class="container">
+        <h1>Latest Motorcycles</h1>
+        <div class="products" id="products"></div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCart()">&times;</span>
+            <h2>Shopping Cart</h2>
+            <div id="cartItems"></div>
+            <div class="total">Total: $<span id="total">0</span></div>
+            <button class="checkout-btn" onclick="checkout()">Checkout</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 smeyshop. All Rights Reserved. | Contact: smeymoth@gmail.com | 📞 087659130</p>
+    </footer>
+
+    <script>
+        const bikes = [
+            { id: 1, name: "Honda dream-025", price: 12000, desc: "High-performance " },
+            { id: 2, name: "Honda-scoopy", price: 12500, desc: "Classic cruiser style" },
+            { id: 3, name: "Honda CB500", price: 6399, desc: "Perfect for beginners" },
+            { id: 4, name: "BMW R1250 GS", price: 18995, desc: "Adventure touring" },
+            { id: 5, name: "Kawasaki Ninja", price: 8499, desc: "Fast and reliable" },
+            { id: 6, name: "Honda click", price: 13999, desc: "Street fighter bike" }
+        ];
+
+        let cart = [];
+
+        function renderProducts() {
+            const html = bikes.map(bike => `
+                <div class="product">
+                    <div class="product-icon">🏍️</div>
+                    <h3>${bike.name}</h3>
+                    <p class="product-desc">${bike.desc}</p>
+                    <div class="product-price">$${bike.price.toLocaleString()}</div>
+                    <button class="add-btn" onclick="addToCart(${bike.id})">Add to Cart</button>
+                </div>
+            `).join('');
+            document.getElementById('products').innerHTML = html;
+        }
+
+        function addToCart(id) {
+            const bike = bikes.find(b => b.id === id);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...bike, qty: 1 });
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            document.getElementById('count').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+        }
+
+        function renderCart() {
+            if (cart.length === 0) {
+                document.getElementById('cartItems').innerHTML = '<p>Your cart is empty</p>';
+                document.getElementById('total').textContent = '0';
+                return;
+            }
+
+            const html = cart.map((item, i) => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        $${item.price.toLocaleString()} x ${item.qty}
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${i})">Remove</button>
+                </div>
+            `).join('');
+
+            document.getElementById('cartItems').innerHTML = html;
+            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            document.getElementById('total').textContent = total.toLocaleString();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+            renderCart();
+        }
+
+        function openCart() {
+            renderCart();
+            document.getElementById('cartModal').style.display = 'block';
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').style.display = 'none';
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            alert(`Thank you for your order!\n\nTotal: $${total.toLocaleString()}\n\nProceeding to payment...`);
+            cart = [];
+            updateCart();
+            closeCart();
+        }
+
+        window.onclick = function(e) {
+            const modal = document.getElementById('cartModal');
+            if (e.target === modal) {
+                closeCart();
+            }
+        }
+
+        renderProducts();
+    </script>
+
+</body>
+</html>
